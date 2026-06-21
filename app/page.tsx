@@ -13,6 +13,10 @@ import { ScenarioEditor } from "@/components/ScenarioEditor";
 import { LabView, type LabResult } from "@/components/LabView";
 import { ConsolesView } from "@/components/ConsolesView";
 import { CommandReference } from "@/components/CommandReference";
+import { StatsView } from "@/components/StatsView";
+import { FeedbackButton } from "@/components/FeedbackButton";
+import { BetaSignup } from "@/components/BetaSignup";
+import { recordVisit } from "@/lib/engagement";
 import {
   BADGES,
   applyRun,
@@ -24,7 +28,15 @@ import {
 import { allScenarios } from "@/lib/scenarios";
 import type { Choice, PlayerState, Scenario, Verdict } from "@/lib/types";
 
-type View = "queue" | "play" | "lab" | "result" | "editor" | "consoles" | "commands";
+type View =
+  | "queue"
+  | "play"
+  | "lab"
+  | "result"
+  | "editor"
+  | "consoles"
+  | "commands"
+  | "stats";
 
 interface ActiveRun {
   scenario: Scenario;
@@ -69,6 +81,7 @@ export default function Home() {
   useEffect(() => {
     setPlayer(loadPlayer());
     setScenarios(allScenarios());
+    recordVisit();
   }, []);
 
   const reloadScenarios = useCallback(() => {
@@ -221,6 +234,7 @@ export default function Home() {
               ["consoles", "🖥️ Consoles"],
               ["commands", "📖 Commands"],
               ["editor", "✏️ Editor"],
+              ["stats", "📈 Stats"],
             ] as const
           ).map(([v, label]) => (
             <button
@@ -254,6 +268,8 @@ export default function Home() {
         <ConsolesView />
       ) : view === "commands" ? (
         <CommandReference />
+      ) : view === "stats" ? (
+        <StatsView player={player} scenarios={scenarios} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0">
@@ -305,6 +321,8 @@ export default function Home() {
           </aside>
         </div>
       )}
+
+      <FeedbackButton />
     </main>
   );
 }
@@ -353,6 +371,7 @@ function QueueView({
 
   return (
     <div>
+      <BetaSignup />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {categories.map((c) => (
           <button
